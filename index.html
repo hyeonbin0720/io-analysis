@@ -28,7 +28,7 @@
 
   <main class="container">
     <!-- 01. 자료 불러오기 및 검증 상태 -->
-    <section id="loader-section" class="card">
+<section id="loader-section" class="card">
       <div class="section-head">
         <div class="section-title-wrap">
           <span class="sec-num">SECTION 01</span>
@@ -36,24 +36,19 @@
         </div>
         <span class="unit-pill">금액 단위: 백만원 / 계수: 무차원(비율)</span>
       </div>
-      <p class="desc">기본 탑재된 2023년 산업연관표(<code>./data/io-2023.xlsx</code>)를 자동 로딩하거나, 직접 보유한 다른 분류 체계(대·중·소·기본부문)의 Excel 파일을 선택해 분석할 수 있습니다.</p>
+      <p class="desc">분석할 산업연관표 분류 체계를 선택한 뒤 <strong>선택한 자료 불러오기</strong> 버튼을 누르면 전체 시트와 레온티에프 역행렬 잔차를 자동 검증합니다.</p>
 
       <div class="loader-controls">
         <div class="control-group">
-          <label for="dataset">분류 체계 선택 (서버 내장 데이터)</label>
+          <label for="dataset">분류 체계 선택</label>
           <select id="dataset">
-            <option value="./data/io-2023.xlsx">기본 탑재 산업연관표 (io-2023.xlsx)</option>
-            <option value="./data/io-2023-major.xlsx">통합대분류 (33개 부문 · io-2023-major.xlsx)</option>
-            <option value="./data/io-2023-medium.xlsx">통합중분류 (83개 부문 · io-2023-medium.xlsx)</option>
-            <option value="./data/io-2023-small.xlsx">통합소분류 (165개 부문 · io-2023-small.xlsx)</option>
-            <option value="./data/io-2023-basic.xlsx">기본부문 (380개 부문 · io-2023-basic.xlsx)</option>
+            <option value="./data/io-2023-major.xlsx">통합대분류 (33개 부문)</option>
+            <option value="./data/io-2023-medium.xlsx">통합중분류 (83개 부문)</option>
+            <option value="./data/io-2023-small.xlsx">통합소분류 (165개 부문)</option>
+            <option value="./data/io-2023-basic.xlsx">기본부문 (380개 부문)</option>
           </select>
         </div>
-        <button type="button" id="reload" class="btn primary">기본 자료 다시 불러오기</button>
-        <label class="btn secondary file-label">
-          로컬 Excel(.xlsx) 직접 열기
-          <input type="file" id="file" accept=".xlsx" hidden />
-        </label>
+        <button type="button" id="load-btn" class="btn primary">선택한 자료 불러오기</button>
       </div>
 
       <div class="status-box">
