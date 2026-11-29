@@ -31,27 +31,24 @@ $('run').onclick=async()=>{if(!basket.length){$('sim-status').textContent='시�
 function renderResult(){$('results').hidden=false;$('cards').replaceChildren(...[['수요 증가액',result.demand],['생산유발액',result.production],['수입유발액',result.imports],['부가가치유발액',result.valueAdded]].map(([title,v])=>{const d=text('div',title);d.className='card';d.append(text('strong',fmt(v)),text('span','백만원'));return d;}));const max=Math.max(...result.rows.map(r=>r.production),1);$('bars').replaceChildren(...result.rows.slice(0,15).map(r=>{const d=text('div',r.name+' · '+fmt(r.production)+'백만원');d.className='bar';const t=document.createElement('div');t.className='track';const f=document.createElement('div');f.className='fill';f.style.width=Math.max(0,r.production/max*100)+'%';t.append(f);d.append(t);return d;}));$('result-rows').replaceChildren(...result.rows.map(r=>{const tr=document.createElement('tr');[r.code,r.name,fmt(r.production),fmt(r.imports),fmt(r.valueAdded)].forEach(v=>tr.append(text('td',v)));return tr;}));}
 function csvCell(v){let s=String(v);if(/^[=+@-]/.test(s)&&typeof v!=='number')s="'"+s;return '"'+s.replaceAll('"','""')+'"';}
 $('download').onclick=()=>{if(!result)return;const rows=[['산업코드','산업명','생산유발액_백만원','수입유발액_백만원','부가가치유발액_백만원'],...result.rows.map(r=>[r.code,r.name,r.production,r.imports,r.valueAdded])];const url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='io-2023-results.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
-
-async function loadDefaultWorkbook(){
- try {
-  $('status').textContent='기본 Excel 내려받는 중…';
-  const response=await fetch('./data/io-2023.xlsx');
-  if(!response.ok)throw Error('기본 Excel 다운로드 실패 (HTTP '+response.status+')');
-  await load(await response.arrayBuffer());
- }catch(error){
-  $('status').textContent='준비 실패: '+error.message+' — 연결 상태를 확인하고 새로고침하세요.';
- }
+async function loadSelectedWorkbook() {
+  const path = $('dataset').value;
+  const label = $('dataset').options[$('dataset').selectedIndex].text;
+  const btn = $('load-btn');
+  btn.disabled = true;
+  btn.textContent = '불러오는 중…';
+  try {
+    $('status').textContent = label + ' 내려받는 중…';
+    const response = await fetch(path);
+    if (!response.ok) throw Error(label + ' 다운로드 실패 (HTTP ' + response.status + ')');
+    await load(await response.arrayBuffer());
+  } catch (e) {
+    $('status').textContent = '불러오기 실패: ' + e.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '선택한 자료 불러오기';
+  }
 }
-$('load-basic').onclick=async()=>{
- const button=$('load-basic');
- button.disabled=true;
- button.textContent='불러오는 중…';
- try {
-  await loadDefaultWorkbook();
-  const ready=!$('sheet').disabled;
-  button.textContent=ready?'기본부문 불러오기 완료':'기본부문 다시 불러오기';
-  button.disabled=ready;
- }finally{
-  if($('sheet').disabled){button.disabled=false;button.textContent='기본부문 다시 불러오기';}
- }
-};
+
+$('load-btn').onclick = loadSelectedWorkbook;
+loadSelectedWorkbook();
